@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Дикция и Чтение</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 84px;
+      min-height: 100vh;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+    .header-inner {
+      max-width: 720px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .app-title { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 8px 10px; cursor: pointer; font-size: 15px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .icon-btn:active { transform: scale(0.97); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 16px; font-weight: 700; margin: 0 0 10px 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .badge {
+      font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .badge-primary { background: rgba(99,102,241,0.2); color: #a5b4fc; }
+    .badge-green { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .badge-amber { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .badge-muted { background: rgba(148,163,184,0.18); color: #cbd5e1; }
+    .badge-red { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .badge-purple { background: rgba(168,85,247,0.2); color: #d8b4fe; }
+
+    .btn {
+      background: var(--primary); color: #fff; border: none;
+      border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); }
+    .btn-ghost:hover { background: #475569; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+    input, select, textarea {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 14px; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    textarea { resize: vertical; min-height: 76px; }
+    label.field-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+    .date-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+    .date-quick { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; align-items: center; }
+    .chip {
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .progress-wrap { background: var(--bg); height: 8px; border-radius: 999px; overflow: hidden; margin: 8px 0 12px; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--primary), var(--green)); transition: width 0.25s; }
+
+    .block-header {
+      font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--muted); font-weight: 700; margin: 14px 0 8px;
+    }
+    .ex-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px; border-radius: 10px; background: rgba(15,23,42,0.55);
+      border: 1px solid transparent; margin-bottom: 8px; cursor: pointer;
+    }
+    .ex-item.done { border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.08); }
+    .ex-check {
+      width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--muted);
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      margin-top: 1px; font-size: 13px; font-weight: 700;
+    }
+    .ex-item.done .ex-check { background: var(--green); border-color: var(--green); color: #052e16; }
+    .ex-title { font-weight: 600; font-size: 14px; }
+    .ex-desc { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    .timer-box {
+      margin-top: 8px; display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 5px 10px; border-radius: 8px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 520px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; text-align: center;
+    }
+    .stat-val { font-size: 20px; font-weight: 800; color: var(--text); }
+    .stat-lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-dow { text-align: center; font-size: 11px; color: var(--muted); font-weight: 600; padding-bottom: 4px; }
+    .cal-day {
+      aspect-ratio: 1; border-radius: 10px; background: var(--bg);
+      border: 1px solid var(--border); padding: 4px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      cursor: pointer; font-size: 13px; font-weight: 600; position: relative;
+    }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.today { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+    .cal-day.planned { background: rgba(99,102,241,0.12); }
+    .cal-day.done-ex { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.5); }
+    .cal-dots { display: flex; gap: 3px; align-items: center; height: 10px; font-size: 9px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+    .rec-pulse {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--red);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
+
+    audio { width: 100%; height: 36px; margin-top: 6px; }
+
+    .voice-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; margin-bottom: 10px;
+    }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 10px; border-radius: 10px;
+    }
+    .nav-btn.active { color: #a5b4fc; background: rgba(99,102,241,0.15); }
+    .nav-ico { font-size: 18px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; width: 100%; max-width: 440px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .toast {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #052e16; font-weight: 700; font-size: 13px;
+      padding: 8px 16px; border-radius: 999px; z-index: 60; display: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+      max-width: 90vw; text-align: center;
+    }
+    .warn-banner {
+      background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4);
+      color: #fcd34d; border-radius: 12px; padding: 10px 12px; font-size: 12.5px;
+      margin-bottom: 12px; display: none;
+    }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="app-title">🗣️ Дикция и Чтение</div>
+      <button class="icon-btn" id="openSettingsBtn" type="button" title="Настройки">⚙️ Настройки</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <main class="container">
+    <div id="envBanner" class="warn-banner"></div>
+
+    <!-- TAB 1: TODAY -->
+    <section id="tab-today">
+      <div class="card">
+        <div class="date-bar">
+          <button class="icon-btn" id="prevDayBtn" type="button">◀</button>
+          <div style="text-align:center; flex:1;">
+            <div id="currentDateLabel" style="font-weight:700; font-size:15px;"></div>
+            <div id="scheduleBadges" style="margin-top:4px; display:flex; justify-content:center; gap:6px; flex-wrap:wrap;"></div>
+          </div>
+          <button class="icon-btn" id="nextDayBtn" type="button">▶</button>
+        </div>
+        <div class="date-quick">
+          <button class="chip" type="button" data-offset="-1">Вчера</button>
+          <button class="chip" type="button" data-offset="0">Сегодня</button>
+          <button class="chip" type="button" data-offset="1">Завтра</button>
+          <button class="chip" type="button" data-offset="2">Послезавтра</button>
+          <input type="date" id="datePicker" style="width:auto; padding:4px 8px; font-size:12px;" />
+        </div>
+      </div>
+
+      <!-- EXERCISES -->
+      <div class="card">
+        <div class="card-title">
+          <span>💪 Разминка (<span id="exCount">0/8</span>)</span>
+          <button class="btn btn-sm btn-ghost" id="toggleAllExBtn" type="button">Отметить все</button>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" id="exProgressBar" style="width:0%"></div></div>
+        <div id="exercisesList"></div>
+      </div>
+
+      <!-- READING LOG -->
+      <div class="card">
+        <div class="card-title"><span>📖 Чтение вслух</span></div>
+        <div style="margin-bottom:10px;">
+          <label class="field-label">Книга</label>
+          <div class="row" style="flex-wrap:nowrap;">
+            <select id="bookSelect"></select>
+            <button class="btn btn-sm btn-ghost" id="addBookBtn" type="button" style="white-space:nowrap;">+ Книга</button>
+          </div>
+          <div id="newBookRow" class="row hidden" style="margin-top:8px; flex-wrap:nowrap;">
+            <input type="text" id="newBookInput" placeholder="Название новой книги..." />
+            <button class="btn btn-sm btn-green" id="saveNewBookBtn" type="button">Добавить</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label">Время (минут)</label>
+            <input type="number" id="readMinutes" min="0" placeholder="15" />
+          </div>
+          <div>
+            <label class="field-label">Страниц (необяз.)</label>
+            <input type="number" id="readPages" min="0" placeholder="10" />
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <span class="muted" style="font-size:12px;">Быстро:</span>
+          <button class="chip min-preset" type="button" data-min="5">5 мин</button>
+          <button class="chip min-preset" type="button" data-min="10">10 мин</button>
+          <button class="chip min-preset" type="button" data-min="15">15 мин</button>
+          <button class="chip min-preset" type="button" data-min="30">30 мин</button>
+        </div>
+
+        <label class="row" style="margin-bottom:10px; cursor:pointer; font-size:14px;">
+          <input type="checkbox" id="readWithCork" style="width:18px; height:18px;" />
+          <span>Читал с пробкой / карандашом</span>
+        </label>
+
+        <div style="margin-bottom:10px;">
+          <label class="field-label">Краткий обзор прочитанного</label>
+          <textarea id="readReview" placeholder="О чём был отрывок, какие мысли запомнились..."></textarea>
+        </div>
+
+        <button class="btn" id="saveReadingBtn" type="button" style="width:100%;">💾 Сохранить запись о чтении</button>
+
+        <div id="todayReadingsList" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- VOICE RECORDER -->
+      <div class="card">
+        <div class="card-title">
+          <span>🎙️ Голосовая запись на эту дату</span>
+          <span id="recTimer" class="badge badge-red hidden"><span class="rec-pulse"></span> <span id="recTimeText">00:00</span></span>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label">Тег записи</label>
+            <select id="voiceTag">
+              <option value="Обычное чтение">Обычное чтение</option>
+              <option value="С пробкой">С пробкой</option>
+              <option value="Скороговорка">Скороговорка</option>
+              <option value="Свободная речь">Свободная речь</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Заметка (необяз.)</label>
+            <input type="text" id="voiceNote" placeholder="Например: глава 2, без запинок" />
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn btn-red" id="startRecBtn" type="button" style="flex:1;">🔴 Начать запись</button>
+          <button class="btn btn-green hidden" id="stopRecBtn" type="button" style="flex:1;">⏹ Остановить и сохранить</button>
+        </div>
+        <div id="recError" class="muted" style="color:#fca5a5; margin-top:6px;"></div>
+        <div id="todayVoicesList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CALENDAR -->
+    <section id="tab-calendar" class="hidden">
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <button class="icon-btn" id="prevMonthBtn" type="button">◀</button>
+          <strong id="calMonthTitle" style="font-size:16px; text-transform:capitalize;"></strong>
+          <button class="icon-btn" id="nextMonthBtn" type="button">▶</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="row" style="margin-top:12px; font-size:12px; color:var(--muted); justify-content:center;">
+          <span>🟦 План разминки</span>
+          <span>🟩 Разминка сделана</span>
+          <span>🟡 Чтение</span>
+          <span>🎙️ Голос</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: VOICE & PROGRESS -->
+    <section id="tab-voice" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>⏳ Сравнить прогресс (Тогда и Сейчас)</span></div>
+        <div id="compareEmpty" class="muted">Добавьте минимум 2 голосовые записи, чтобы сравнивать свой голос в динамике.</div>
+        <div id="compareBox" class="hidden">
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label class="field-label">Запись «Тогда»</label>
+              <select id="compareOldSelect"></select>
+              <div id="compareOldPlayer"></div>
+            </div>
+            <div>
+              <label class="field-label">Запись «Сейчас»</label>
+              <select id="compareNewSelect"></select>
+              <div id="compareNewPlayer"></div>
+            </div>
+          </div>
+          <div id="compareDiffBadge" style="text-align:center;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🎧 Все голосовые записи</span></div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <select id="voiceFilterTag">
+            <option value="all">Все теги</option>
+            <option value="Обычное чтение">Обычное чтение</option>
+            <option value="С пробкой">С пробкой</option>
+            <option value="Скороговорка">Скороговорка</option>
+            <option value="Свободная речь">Свободная речь</option>
+          </select>
+          <select id="voiceSortOrder">
+            <option value="desc">Сначала новые</option>
+            <option value="asc">Сначала старые</option>
+          </select>
+        </div>
+        <div id="allVoicesList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: JOURNAL & BOOKS -->
+    <section id="tab-journal" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>📚 Мои книги</span></div>
+        <div id="booksShelf" class="row"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>📝 Дневник чтения</span></div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <select id="journalBookFilter"></select>
+          <input type="text" id="journalSearch" placeholder="Поиск по обзорам..." />
+        </div>
+        <div id="journalList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" type="button" data-tab="today"><span class="nav-ico">✅</span><span>Сегодня</span></button>
+    <button class="nav-btn" type="button" data-tab="calendar"><span class="nav-ico">📅</span><span>Календарь</span></button>
+    <button class="nav-btn" type="button" data-tab="voice"><span class="nav-ico">🎙️</span><span>Голос</span></button>
+    <button class="nav-btn" type="button" data-tab="journal"><span class="nav-ico">📚</span><span>Дневник</span></button>
+  </nav>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="between" style="margin-bottom:14px;">
+        <strong style="font-size:17px;">⚙️ Настройки</strong>
+        <button class="icon-btn" id="closeSettingsBtn" type="button">✕</button>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="field-label">Дата старта графика разминки «Через день»</label>
+        <input type="date" id="setStartDate" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="field-label">Режим чтения вслух</label>
+        <select id="setReadingMode">
+          <option value="daily">Каждый день</option>
+          <option value="every_other_day">Через день (в дни разминки)</option>
+        </select>
+      </div>
+      <button class="btn" id="saveSettingsBtn" type="button" style="width:100%; margin-bottom:14px;">Сохранить настройки</button>
+
+      <div style="border-top:1px solid var(--border); padding-top:12px;">
+        <label class="field-label">Резервная копия текстовых данных (упражнения, книги, обзоры)</label>
+        <div class="grid-2" style="margin-top:6px;">
+          <button class="btn btn-sm btn-ghost" id="exportDataBtn" type="button">⬇ Скачать бэкап</button>
+          <label class="btn btn-sm btn-outline" style="cursor:pointer; margin:0;">
+            ⬆ Загрузить бэкап
+            <input type="file" id="importDataInput" accept=".json" style="display:none;" />
+          </label>
+        </div>
+        <p class="muted" style="font-size:11.5px; margin:8px 0 0;">Голосовые записи хранятся отдельно в памяти браузера (IndexedDB); важные записи можно скачивать прямо с карточки аудио.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ===== SAFE STORAGE WRAPPERS =====
+      let memoryStore = {};
+      let storagePersistent = true;
+      let idbAvailable = true;
+
+      function safeGetItem(key) {
+        try { return window.localStorage.getItem(key); }
+        catch (e) { storagePersistent = false; return memoryStore[key] || null; }
+      }
+      function safeSetItem(key, val) {
+        try { window.localStorage.setItem(key, val); }
+        catch (e) { storagePersistent = false; memoryStore[key] = val; }
+      }
+
+      // ===== DATA & CONSTANTS =====
+      const EXERCISES = [
+        { id: 1, block: 'Язык и щёки', title: '«Чашечка — трубочка»', desc: 'Поочерёдно придавайте языку форму «чашечки», а затем сворачивайте его в «трубочку».' },
+        { id: 2, block: 'Язык и щёки', title: '«Укольчики»', desc: 'Сильно напрягите язык и с усилием упирайтесь им изнутри поочерёдно в левую и правую щеку.' },
+        { id: 3, block: 'Язык и щёки', title: '«Пишем языком своё имя»', desc: 'Высуньте язык и вырисовывайте им в воздухе каждую букву своего имени.' },
+        { id: 4, block: 'Губы', title: '«Покусываем губы»', desc: 'Аккуратно, без сильного нажима слегка покусывайте губы зубами, чтобы разогреть их.' },
+        { id: 5, block: 'Губы', title: '«Губы на зубы» («Расчёска»)', desc: 'С усилием натягивайте губы на зубы, подворачивая внутрь. Повторите 8 раз.' },
+        { id: 6, block: 'Губы', title: '«Надуваем губы»', desc: 'Вдувайте воздух поочерёдно под верхнюю и нижнюю губу (противоположная прижата к зубам).' },
+        { id: 7, block: 'Расслабление лица и гортани', title: '«Зевок»', desc: 'Широко зевните во весь голос 3 раза, затем сделайте зевок с закрытым ртом.' },
+        { id: 8, block: 'Расслабление лица и гортани', title: '«Заборчик»', desc: 'Со всей силы напрягите все мышцы лица на 5 секунд, затем полностью расслабьте. Повторите 4 раза.', hasTimer: true }
+      ];
+      const VALID_EX_IDS = new Set(EXERCISES.map(function (e) { return e.id; }));
+
+      const STORAGE_KEY = 'diction_app_v2';
+      function toDateStr(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+      function todayStr() { return toDateStr(new Date()); }
+
+      function loadState() {
+        try {
+          const raw = safeGetItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              settings: parsed.settings || { startDate: todayStr(), readingMode: 'daily' },
+              exercisesByDate: parsed.exercisesByDate || {},
+              readings: Array.isArray(parsed.readings) ? parsed.readings : [],
+              books: Array.isArray(parsed.books) && parsed.books.length ? parsed.books : ['Моя первая книга']
+            };
+          }
+        } catch (e) {}
+        return {
+          settings: { startDate: todayStr(), readingMode: 'daily' },
+          exercisesByDate: {},
+          readings: [],
+          books: ['Моя первая книга']
+        };
+      }
+
+      let state = loadState();
+      let selectedDate = todayStr();
+      let calYear = new Date().getFullYear();
+      let calMonth = new Date().getMonth();
+      let voiceCache = [];
+
+      function saveState() {
+        safeSetItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.style.display = 'block';
+        clearTimeout(t._tm);
+        t._tm = setTimeout(function () { t.style.display = 'none'; }, 2200);
+      }
+
+      function showEnvWarning(msg) {
+        const b = document.getElementById('envBanner');
+        if (!b) return;
+        b.textContent = msg;
+        b.style.display = 'block';
+      }
+
+      // ===== INDEXEDDB FOR VOICE (WITH FALLBACK) =====
+      const DB_NAME = 'DictionVoiceDB';
+      const STORE_NAME = 'voices';
+
+      function openDB() {
+        return new Promise(function (resolve, reject) {
+          if (!window.indexedDB) {
+            idbAvailable = false;
+            return reject(new Error('IndexedDB unavailable'));
+          }
+          try {
+            const req = window.indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = function (e) {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () { idbAvailable = false; reject(req.error); };
+          } catch (err) {
+            idbAvailable = false;
+            reject(err);
+          }
+        });
+      }
+
+      async function dbGetAllVoices() {
+        try {
+          const db = await openDB();
+          return await new Promise(function (resolve, reject) {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).getAll();
+            req.onsuccess = function () { resolve(req.result || []); };
+            req.onerror = function () { reject(req.error); };
+          });
+        } catch (e) {
+          return voiceCache.map(function (v) { return v; });
+        }
+      }
+
+      async function dbAddVoice(record) {
+        try {
+          const db = await openDB();
+          await new Promise(function (resolve, reject) {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).put(record);
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { reject(tx.error); };
+          });
+        } catch (e) {
+          voiceCache.push(Object.assign({}, record, { url: URL.createObjectURL(record.blob) }));
+        }
+      }
+
+      async function dbDeleteVoice(id) {
+        try {
+          const db = await openDB();
+          await new Promise(function (resolve, reject) {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).delete(id);
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { reject(tx.error); };
+          });
+        } catch (e) {
+          voiceCache = voiceCache.filter(function (v) { return v.id !== id; });
+        }
+      }
+
+      async function refreshVoices() {
+        try {
+          if (idbAvailable) {
+            const items = await dbGetAllVoices();
+            if (idbAvailable) {
+              voiceCache.forEach(function (v) { if (v.url) { try { URL.revokeObjectURL(v.url); } catch (e) {} } });
+              voiceCache = items.map(function (v) {
+                return Object.assign({}, v, { url: URL.createObjectURL(v.blob) });
+              });
+            }
+          }
+        } catch (e) {}
+        renderTodayVoices();
+        renderVoiceTab();
+        renderCalendar();
+      }
+
+      // ===== SCHEDULE LOGIC =====
+      function daysBetween(dateA, dateB) {
+        const a = new Date(dateA + 'T00:00:00');
+        const b = new Date(dateB + 'T00:00:00');
+        return Math.round((b - a) / 86400000);
+      }
+
+      function isWarmupPlanned(dateStr) {
+        const diff = daysBetween(state.settings.startDate, dateStr);
+        return ((diff % 2) + 2) % 2 === 0;
+      }
+
+      function isReadingPlanned(dateStr) {
+        return state.settings.readingMode === 'daily' ? true : isWarmupPlanned(dateStr);
+      }
+
+      function formatHumanDate(dateStr) {
+        const d = new Date(dateStr + 'T00:00:00');
+        try {
+          return d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+        } catch (e) {
+          return dateStr;
+        }
+      }
+
+      function fmtSec(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return m + ':' + s;
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, function (m) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+        });
+      }
+
+      // ===== TIMER FOR EXERCISE 8 =====
+      let zTimer = null;
+      let zSec = 5;
+      let zRep = 0;
+
+      function renderExercises() {
+        const doneRaw = state.exercisesByDate[selectedDate] || [];
+        const doneSet = new Set(doneRaw.filter(function (id) { return VALID_EX_IDS.has(id); }));
+        const count = doneSet.size;
+        document.getElementById('exCount').textContent = count + '/' + EXERCISES.length;
+        document.getElementById('exProgressBar').style.width = ((count / EXERCISES.length) * 100) + '%';
+        document.getElementById('toggleAllExBtn').textContent = count === EXERCISES.length ? 'Снять все' : 'Отметить все';
+
+        const container = document.getElementById('exercisesList');
+        container.innerHTML = '';
+        let lastBlock = '';
+
+        EXERCISES.forEach(function (ex) {
+          if (ex.block !== lastBlock) {
+            const bh = document.createElement('div');
+            bh.className = 'block-header';
+            bh.textContent = ex.block;
+            container.appendChild(bh);
+            lastBlock = ex.block;
+          }
+          const isDone = doneSet.has(ex.id);
+          const div = document.createElement('div');
+          div.className = 'ex-item' + (isDone ? ' done' : '');
+          div.innerHTML =
+            '<div class="ex-check">' + (isDone ? '✓' : '') + '</div>' +
+            '<div style="flex:1;">' +
+              '<div class="ex-title">' + ex.id + '. ' + ex.title + '</div>' +
+              '<div class="ex-desc">' + ex.desc + '</div>' +
+              (ex.hasTimer ? (
+                '<div class="timer-box" data-stop="1">' +
+                  '<button class="btn btn-sm btn-ghost" id="zStartBtn" type="button">⏱ ' + (zTimer ? zSec + ' сек...' : 'Старт 5 сек') + '</button>' +
+                  '<span class="muted" style="font-size:12px;">Подход: ' + zRep + '/4</span>' +
+                '</div>'
+              ) : '') +
+            '</div>';
+
+          div.addEventListener('click', function (ev) {
+            if (ev.target && ev.target.closest && ev.target.closest('[data-stop="1"]')) return;
+            if (doneSet.has(ex.id)) doneSet.delete(ex.id);
+            else doneSet.add(ex.id);
+            state.exercisesByDate[selectedDate] = Array.from(doneSet);
+            saveState();
+            renderExercises();
+            renderCalendar();
+          });
+          container.appendChild(div);
+        });
+
+        const zBtn = document.getElementById('zStartBtn');
+        if (zBtn) {
+          zBtn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            if (zTimer) {
+              clearInterval(zTimer); zTimer = null; zSec = 5; renderExercises(); return;
+            }
+            zSec = 5;
+            zTimer = setInterval(function () {
+              zSec--;
+              if (zSec <= 0) {
+                clearInterval(zTimer); zTimer = null; zSec = 5;
+                zRep = zRep >= 4 ? 1 : zRep + 1;
+                showToast('Подход ' + zRep + '/4 завершён — расслабьте лицо!');
+              }
+              renderExercises();
+            }, 1000);
+            renderExercises();
+          });
+        }
+      }
+
+      // ===== RENDER TODAY =====
+      function renderToday() {
+        document.getElementById('currentDateLabel').textContent = formatHumanDate(selectedDate);
+        document.getElementById('datePicker').value = selectedDate;
+
+        const badges = document.getElementById('scheduleBadges');
+        const plannedEx = isWarmupPlanned(selectedDate);
+        const plannedRead = isReadingPlanned(selectedDate);
+        badges.innerHTML =
+          '<span class="badge ' + (plannedEx ? 'badge-primary' : 'badge-muted') + '">' + (plannedEx ? '💪 Разминка по плану' : '😌 День отдыха от разминки') + '</span>' +
+          '<span class="badge ' + (plannedRead ? 'badge-amber' : 'badge-muted') + '">' + (plannedRead ? '📖 Чтение по плану' : '📖 Чтение по желанию') + '</span>';
+
+        const t = todayStr();
+        document.querySelectorAll('.date-quick .chip').forEach(function (ch) {
+          const off = Number(ch.dataset.offset);
+          const d = new Date(t + 'T00:00:00');
+          d.setDate(d.getDate() + off);
+          ch.classList.toggle('active', toDateStr(d) === selectedDate);
+        });
+
+        renderExercises();
+        renderBookSelect();
+        renderTodayReadings();
+        renderTodayVoices();
+      }
+
+      function renderBookSelect() {
+        const sel = document.getElementById('bookSelect');
+        const prev = sel.value;
+        sel.innerHTML = state.books.map(function (b) {
+          return '<option value="' + escapeHtml(b) + '">' + escapeHtml(b) + '</option>';
+        }).join('');
+        if (prev && state.books.indexOf(prev) !== -1) sel.value = prev;
+      }
+
+      function renderTodayReadings() {
+        const list = state.readings.filter(function (r) { return r.date === selectedDate; });
+        const el = document.getElementById('todayReadingsList');
+        if (!list.length) { el.innerHTML = ''; return; }
+        el.innerHTML = '<div class="block-header">Записи за этот день</div>' + list.map(function (r) {
+          return '<div class="voice-card">' +
+            '<div class="between">' +
+              '<strong>📖 ' + escapeHtml(r.book) + '</strong>' +
+              '<button class="btn btn-sm btn-outline" type="button" data-del-reading="' + r.id + '">🗑</button>' +
+            '</div>' +
+            '<div class="row" style="margin:4px 0;">' +
+              '<span class="badge badge-amber">' + r.minutes + ' мин</span>' +
+              (r.pages ? '<span class="badge badge-muted">' + r.pages + ' стр.</span>' : '') +
+              (r.withCork ? '<span class="badge badge-purple">🍾 С пробкой</span>' : '') +
+            '</div>' +
+            (r.review ? '<div style="font-size:13px; margin-top:4px; white-space:pre-wrap;">' + escapeHtml(r.review) + '</div>' : '') +
+          '</div>';
+        }).join('');
+      }
+
+      function deleteReading(id) {
+        state.readings = state.readings.filter(function (r) { return r.id !== id; });
+        saveState();
+        renderTodayReadings();
+        renderJournal();
+        renderCalendar();
+        showToast('Запись удалена');
+      }
+
+      // ===== VOICE RECORDER =====
+      let mediaRecorder = null;
+      let recChunks = [];
+      let recInterval = null;
+      let recSeconds = 0;
+
+      document.getElementById('startRecBtn').addEventListener('click', async function () {
+        const errEl = document.getElementById('recError');
+        errEl.textContent = '';
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+          errEl.textContent = 'Диктофон недоступен в этом браузере. Откройте приложение по HTTPS-ссылке (например, через GitHub Pages) в Chrome или Safari.';
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          let options = {};
+          if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) options.mimeType = 'audio/webm;codecs=opus';
+          else if (MediaRecorder.isTypeSupported('audio/webm')) options.mimeType = 'audio/webm';
+          else if (MediaRecorder.isTypeSupported('audio/mp4')) options.mimeType = 'audio/mp4';
+
+          mediaRecorder = new MediaRecorder(stream, options);
+          recChunks = [];
+          mediaRecorder.ondataavailable = function (e) { if (e.data && e.data.size > 0) recChunks.push(e.data); };
+          mediaRecorder.onstop = async function () {
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            const mimeType = mediaRecorder.mimeType || 'audio/webm';
+            const blob = new Blob(recChunks, { type: mimeType });
+            const record = {
+              id: 'v_' + Date.now(),
+              date: selectedDate,
+              createdAt: Date.now(),
+              duration: recSeconds,
+              tag: document.getElementById('voiceTag').value,
+              note: document.getElementById('voiceNote').value.trim(),
+              mimeType: mimeType,
+              blob: blob
+            };
+            await dbAddVoice(record);
+            document.getElementById('voiceNote').value = '';
+            showToast('Голосовая запись сохранена!');
+            await refreshVoices();
+          };
+
+          mediaRecorder.start();
+          recSeconds = 0;
+          document.getElementById('recTimeText').textContent = '00:00';
+          document.getElementById('recTimer').classList.remove('hidden');
+          document.getElementById('startRecBtn').classList.add('hidden');
+          document.getElementById('stopRecBtn').classList.remove('hidden');
+
+          recInterval = setInterval(function () {
+            recSeconds++;
+            document.getElementById('recTimeText').textContent = fmtSec(recSeconds);
+          }, 1000);
+        } catch (err) {
+          errEl.textContent = 'Не удалось получить доступ к микрофону. Разрешите микрофон в настройках браузера (требуется HTTPS).';
+        }
+      });
+
+      document.getElementById('stopRecBtn').addEventListener('click', function () {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+        clearInterval(recInterval);
+        document.getElementById('recTimer').classList.add('hidden');
+        document.getElementById('startRecBtn').classList.remove('hidden');
+        document.getElementById('stopRecBtn').classList.add('hidden');
+      });
+
+      function voiceCardHtml(v, showDate) {
+        const ext = (v.mimeType || '').indexOf('mp4') !== -1 ? 'm4a' : 'webm';
+        return '<div class="voice-card">' +
+          '<div class="between">' +
+            '<div class="row" style="gap:6px;">' +
+              (showDate ? '<span class="badge badge-primary">' + v.date + '</span>' : '') +
+              '<span class="badge badge-purple">' + escapeHtml(v.tag) + '</span>' +
+              '<span class="badge badge-muted">' + fmtSec(v.duration || 0) + '</span>' +
+            '</div>' +
+            '<div class="row" style="gap:4px;">' +
+              '<a class="btn btn-sm btn-ghost" href="' + v.url + '" download="voice_' + v.date + '_' + v.id + '.' + ext + '" style="text-decoration:none;">⬇</a>' +
+              '<button class="btn btn-sm btn-outline" type="button" data-del-voice="' + v.id + '">🗑</button>' +
+            '</div>' +
+          '</div>' +
+          (v.note ? '<div class="muted" style="margin-top:4px;">' + escapeHtml(v.note) + '</div>' : '') +
+          '<audio controls src="' + v.url + '"></audio>' +
+        '</div>';
+      }
+
+      function renderTodayVoices() {
+        const list = voiceCache.filter(function (v) { return v.date === selectedDate; })
+          .sort(function (a, b) { return b.createdAt - a.createdAt; });
+        const el = document.getElementById('todayVoicesList');
+        if (!list.length) { el.innerHTML = ''; return; }
+        el.innerHTML = '<div class="block-header">Записи за этот день</div>' + list.map(function (v) { return voiceCardHtml(v, false); }).join('');
+      }
+
+      async function deleteVoice(id) {
+        await dbDeleteVoice(id);
+        showToast('Аудиозапись удалена');
+        await refreshVoices();
+      }
+
+      // ===== RENDER VOICE TAB =====
+      function renderVoiceTab() {
+        const sortedAsc = voiceCache.slice().sort(function (a, b) {
+          return a.date.localeCompare(b.date) || a.createdAt - b.createdAt;
+        });
+        const emptyEl = document.getElementById('compareEmpty');
+        const boxEl = document.getElementById('compareBox');
+
+        if (sortedAsc.length < 2) {
+          emptyEl.classList.remove('hidden');
+          boxEl.classList.add('hidden');
+        } else {
+          emptyEl.classList.add('hidden');
+          boxEl.classList.remove('hidden');
+          const oldSel = document.getElementById('compareOldSelect');
+          const newSel = document.getElementById('compareNewSelect');
+          const prevOld = oldSel.value;
+          const prevNew = newSel.value;
+          const opts = sortedAsc.map(function (v) {
+            return '<option value="' + v.id + '">' + v.date + ' · ' + escapeHtml(v.tag) + ' (' + fmtSec(v.duration || 0) + ')</option>';
+          }).join('');
+          oldSel.innerHTML = opts;
+          newSel.innerHTML = opts;
+          oldSel.value = sortedAsc.some(function (v) { return v.id === prevOld; }) ? prevOld : sortedAsc[0].id;
+          newSel.value = sortedAsc.some(function (v) { return v.id === prevNew; }) ? prevNew : sortedAsc[sortedAsc.length - 1].id;
+          updateComparePlayers();
+        }
+
+        const tagFilter = document.getElementById('voiceFilterTag').value;
+        const sortOrder = document.getElementById('voiceSortOrder').value;
+        const list = voiceCache.filter(function (v) { return tagFilter === 'all' || v.tag === tagFilter; });
+        list.sort(function (a, b) {
+          return sortOrder === 'desc'
+            ? (b.date.localeCompare(a.date) || b.createdAt - a.createdAt)
+            : (a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
+        });
+
+        const allEl = document.getElementById('allVoicesList');
+        allEl.innerHTML = list.length
+          ? list.map(function (v) { return voiceCardHtml(v, true); }).join('')
+          : '<div class="muted">Пока нет голосовых записей. Запишите голос на вкладке «Сегодня».</div>';
+      }
+
+      function updateComparePlayers() {
+        const oldId = document.getElementById('compareOldSelect').value;
+        const newId = document.getElementById('compareNewSelect').value;
+        const oldV = voiceCache.find(function (v) { return v.id === oldId; });
+        const newV = voiceCache.find(function (v) { return v.id === newId; });
+        document.getElementById('compareOldPlayer').innerHTML = oldV ? '<audio controls src="' + oldV.url + '"></audio>' : '';
+        document.getElementById('compareNewPlayer').innerHTML = newV ? '<audio controls src="' + newV.url + '"></audio>' : '';
+        if (oldV && newV) {
+          const diff = Math.abs(daysBetween(oldV.date, newV.date));
+          document.getElementById('compareDiffBadge').innerHTML = '<span class="badge badge-green">Разница между записями: ' + diff + ' дн.</span>';
+        }
+      }
+
+      // ===== RENDER CALENDAR =====
+      function renderCalendar() {
+        const doneExDays = Object.keys(state.exercisesByDate).filter(function (k) {
+          const arr = state.exercisesByDate[k] || [];
+          return arr.filter(function (id) { return VALID_EX_IDS.has(id); }).length === EXERCISES.length;
+        }).length;
+        const totalMin = state.readings.reduce(function (s, r) { return s + (Number(r.minutes) || 0); }, 0);
+
+        let streak = 0;
+        const d = new Date();
+        for (let i = 0; i < 365; i++) {
+          const ds = toDateStr(d);
+          const hasEx = (state.exercisesByDate[ds] || []).filter(function (id) { return VALID_EX_IDS.has(id); }).length > 0;
+          const hasRead = state.readings.some(function (r) { return r.date === ds; });
+          if (hasEx || hasRead) { streak++; d.setDate(d.getDate() - 1); }
+          else if (i === 0) { d.setDate(d.getDate() - 1); }
+          else break;
+        }
+
+        document.getElementById('statsGrid').innerHTML =
+          '<div class="stat-card"><div class="stat-val">' + doneExDays + '</div><div class="stat-lbl">Разминок</div></div>' +
+          '<div class="stat-card"><div class="stat-val">' + totalMin + '</div><div class="stat-lbl">Минут чтения</div></div>' +
+          '<div class="stat-card"><div class="stat-val">' + streak + '</div><div class="stat-lbl">Серия дней</div></div>' +
+          '<div class="stat-card"><div class="stat-val">' + voiceCache.length + '</div><div class="stat-lbl">Голосовых</div></div>';
+
+        const monthDate = new Date(calYear, calMonth, 1);
+        try {
+          document.getElementById('calMonthTitle').textContent = monthDate.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+        } catch (e) {
+          document.getElementById('calMonthTitle').textContent = (calMonth + 1) + '.' + calYear;
+        }
+
+        const grid = document.getElementById('calGrid');
+        const dows = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+        let html = dows.map(function (x) { return '<div class="cal-dow">' + x + '</div>'; }).join('');
+
+        const firstDow = (monthDate.getDay() + 6) % 7;
+        for (let i = 0; i < firstDow; i++) html += '<div class="cal-day empty"></div>';
+
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+        const tStr = todayStr();
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const ds = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+          const exDone = (state.exercisesByDate[ds] || []).filter(function (id) { return VALID_EX_IDS.has(id); }).length === EXERCISES.length;
+          const planned = isWarmupPlanned(ds);
+          const hasRead = state.readings.some(function (r) { return r.date === ds; });
+          const hasVoice = voiceCache.some(function (v) { return v.date === ds; });
+
+          const cls = ['cal-day'];
+          if (ds === tStr) cls.push('today');
+          if (exDone) cls.push('done-ex');
+          else if (planned) cls.push('planned');
+
+          html +=
+            '<div class="' + cls.join(' ') + '" data-jump-date="' + ds + '">' +
+              '<span>' + day + '</span>' +
+              '<div class="cal-dots">' +
+                (hasRead ? '<span class="dot" style="background:#f59e0b;"></span>' : '') +
+                (hasVoice ? '<span>🎙️</span>' : '') +
+              '</div>' +
+            '</div>';
+        }
+        grid.innerHTML = html;
+      }
+
+      // ===== RENDER JOURNAL =====
+      function renderJournal() {
+        const shelf = document.getElementById('booksShelf');
+        shelf.innerHTML = state.books.map(function (b) {
+          const cnt = state.readings.filter(function (r) { return r.book === b; }).length;
+          return '<span class="badge badge-primary">' + escapeHtml(b) + ' (' + cnt + ')</span>';
+        }).join('');
+
+        const bf = document.getElementById('journalBookFilter');
+        const prev = bf.value || 'all';
+        bf.innerHTML = '<option value="all">Все книги</option>' + state.books.map(function (b) {
+          return '<option value="' + escapeHtml(b) + '">' + escapeHtml(b) + '</option>';
+        }).join('');
+        bf.value = prev;
+
+        const q = document.getElementById('journalSearch').value.trim().toLowerCase();
+        let list = state.readings.slice().sort(function (a, b) {
+          return b.date.localeCompare(a.date) || b.createdAt - a.createdAt;
+        });
+        if (bf.value !== 'all') list = list.filter(function (r) { return r.book === bf.value; });
+        if (q) list = list.filter(function (r) {
+          return (r.review || '').toLowerCase().indexOf(q) !== -1 || (r.book || '').toLowerCase().indexOf(q) !== -1;
+        });
+
+        const jl = document.getElementById('journalList');
+        jl.innerHTML = list.length ? list.map(function (r) {
+          return '<div class="voice-card">' +
+            '<div class="between">' +
+              '<div><span class="badge badge-primary">' + r.date + '</span> <strong>' + escapeHtml(r.book) + '</strong></div>' +
+              '<button class="btn btn-sm btn-outline" type="button" data-del-reading="' + r.id + '">🗑</button>' +
+            '</div>' +
+            '<div class="row" style="margin:6px 0;">' +
+              '<span class="badge badge-amber">' + r.minutes + ' мин</span>' +
+              (r.pages ? '<span class="badge badge-muted">' + r.pages + ' стр.</span>' : '') +
+              (r.withCork ? '<span class="badge badge-purple">🍾 С пробкой</span>' : '') +
+            '</div>' +
+            (r.review ? '<div style="font-size:13.5px; white-space:pre-wrap;">' + escapeHtml(r.review) + '</div>' : '<div class="muted">Без обзора</div>') +
+          '</div>';
+        }).join('') : '<div class="muted">Записей пока нет.</div>';
+      }
+
+      // ===== DELEGATED CLICKS =====
+      document.addEventListener('click', function (e) {
+        const delRead = e.target.closest && e.target.closest('[data-del-reading]');
+        if (delRead) { deleteReading(delRead.getAttribute('data-del-reading')); return; }
+
+        const delVoice = e.target.closest && e.target.closest('[data-del-voice]');
+        if (delVoice) { deleteVoice(delVoice.getAttribute('data-del-voice')); return; }
+
+        const jumpEl = e.target.closest && e.target.closest('[data-jump-date]');
+        if (jumpEl) {
+          selectedDate = jumpEl.getAttribute('data-jump-date');
+          switchTab('today');
+          renderToday();
+        }
+      });
+
+      // ===== NAVIGATION & EVENTS =====
+      function switchTab(tab) {
+        ['today', 'calendar', 'voice', 'journal'].forEach(function (t) {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.nav-btn').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.tab === tab);
+        });
+        if (tab === 'calendar') renderCalendar();
+        if (tab === 'voice') renderVoiceTab();
+        if (tab === 'journal') renderJournal();
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { switchTab(btn.dataset.tab); });
+      });
+
+      document.getElementById('prevDayBtn').addEventListener('click', function () {
+        const d = new Date(selectedDate + 'T00:00:00'); d.setDate(d.getDate() - 1);
+        selectedDate = toDateStr(d); renderToday();
+      });
+      document.getElementById('nextDayBtn').addEventListener('click', function () {
+        const d = new Date(selectedDate + 'T00:00:00'); d.setDate(d.getDate() + 1);
+        selectedDate = toDateStr(d); renderToday();
+      });
+      document.querySelectorAll('.date-quick .chip').forEach(function (ch) {
+        ch.addEventListener('click', function () {
+          const d = new Date(todayStr() + 'T00:00:00');
+          d.setDate(d.getDate() + Number(ch.dataset.offset));
+          selectedDate = toDateStr(d); renderToday();
+        });
+      });
+      document.getElementById('datePicker').addEventListener('change', function (e) {
+        if (e.target.value) { selectedDate = e.target.value; renderToday(); }
+      });
+
+      document.getElementById('toggleAllExBtn').addEventListener('click', function () {
+        const cur = (state.exercisesByDate[selectedDate] || []).filter(function (id) { return VALID_EX_IDS.has(id); });
+        state.exercisesByDate[selectedDate] = cur.length === EXERCISES.length ? [] : EXERCISES.map(function (e) { return e.id; });
+        saveState(); renderExercises(); renderCalendar();
+      });
+
+      document.getElementById('addBookBtn').addEventListener('click', function () {
+        document.getElementById('newBookRow').classList.toggle('hidden');
+        document.getElementById('newBookInput').focus();
+      });
+      document.getElementById('saveNewBookBtn').addEventListener('click', function () {
+        const val = document.getElementById('newBookInput').value.trim();
+        if (!val) return;
+        if (state.books.indexOf(val) === -1) state.books.push(val);
+        saveState();
+        renderBookSelect();
+        document.getElementById('bookSelect').value = val;
+        document.getElementById('newBookInput').value = '';
+        document.getElementById('newBookRow').classList.add('hidden');
+        renderJournal();
+        showToast('Книга добавлена');
+      });
+
+      document.querySelectorAll('.min-preset').forEach(function (btn) {
+        btn.addEventListener('click', function () { document.getElementById('readMinutes').value = btn.dataset.min; });
+      });
+
+      document.getElementById('saveReadingBtn').addEventListener('click', function () {
+        const book = document.getElementById('bookSelect').value;
+        const minutes = Number(document.getElementById('readMinutes').value) || 0;
+        const pages = Number(document.getElementById('readPages').value) || 0;
+        const withCork = document.getElementById('readWithCork').checked;
+        const review = document.getElementById('readReview').value.trim();
+        if (!minutes && !pages && !review) { showToast('Укажите время, страницы или обзор'); return; }
+        state.readings.push({ id: 'r_' + Date.now(), date: selectedDate, createdAt: Date.now(), book: book, minutes: minutes, pages: pages, withCork: withCork, review: review });
+        saveState();
+        document.getElementById('readMinutes').value = '';
+        document.getElementById('readPages').value = '';
+        document.getElementById('readWithCork').checked = false;
+        document.getElementById('readReview').value = '';
+        renderTodayReadings(); renderJournal(); renderCalendar();
+        showToast('Чтение сохранено!');
+      });
+
+      document.getElementById('prevMonthBtn').addEventListener('click', function () {
+        calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar();
+      });
+      document.getElementById('nextMonthBtn').addEventListener('click', function () {
+        calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar();
+      });
+
+      document.getElementById('compareOldSelect').addEventListener('change', updateComparePlayers);
+      document.getElementById('compareNewSelect').addEventListener('change', updateComparePlayers);
+      document.getElementById('voiceFilterTag').addEventListener('change', renderVoiceTab);
+      document.getElementById('voiceSortOrder').addEventListener('change', renderVoiceTab);
+      document.getElementById('journalBookFilter').addEventListener('change', renderJournal);
+      document.getElementById('journalSearch').addEventListener('input', renderJournal);
+
+      // Settings
+      const modal = document.getElementById('settingsModal');
+      document.getElementById('openSettingsBtn').addEventListener('click', function () {
+        document.getElementById('setStartDate').value = state.settings.startDate;
+        document.getElementById('setReadingMode').value = state.settings.readingMode;
+        modal.classList.add('open');
+      });
+      document.getElementById('closeSettingsBtn').addEventListener('click', function () { modal.classList.remove('open'); });
+      modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.remove('open'); });
+      document.getElementById('saveSettingsBtn').addEventListener('click', function () {
+        state.settings.startDate = document.getElementById('setStartDate').value || todayStr();
+        state.settings.readingMode = document.getElementById('setReadingMode').value;
+        saveState();
+        modal.classList.remove('open');
+        renderToday(); renderCalendar();
+        showToast('Настройки сохранены');
+      });
+
+      document.getElementById('exportDataBtn').addEventListener('click', function () {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'diction_backup_' + todayStr() + '.json';
+        a.click();
+      });
+
+      document.getElementById('importDataInput').addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed.settings && parsed.exercisesByDate) {
+              state = parsed;
+              saveState();
+              renderToday(); renderCalendar(); renderJournal();
+              modal.classList.remove('open');
+              showToast('Бэкап восстановлен!');
+            } else { showToast('Неверный формат файла'); }
+          } catch (err) { showToast('Ошибка чтения файла'); }
+        };
+        reader.readAsText(file);
+      });
+
+      // Init
+      renderToday();
+      renderJournal();
+      refreshVoices();
+
+      if (!storagePersistent) {
+        showEnvWarning('Файл открыт во встроенном просмотрщике с ограниченной памятью. Чтобы данные и голос сохранялись, откройте приложение через GitHub Pages в Chrome или Safari.');
+      }
+    })();
+  </script>
+</body>
+</html>
